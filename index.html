@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Bull Originals — KTB × Red Bull</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Urbanist:wght@300;400;700;900&display=swap">
+<style>
+/* VOICE: confident, short. Titles state something. No triads.
+   IDEA: the visual tells the story. Talent nobody sees lives in grey; being discovered means coming into colour.
+     The deck opens in Red Bull's colourful world, drains to grey "before the podium", and the question turns the talents
+     back into colour and motion. From then on the deck is full colour and moving footage.
+   PICTURE: footage first (track from above, bike jump, cockpit above clouds, night race, sailing, pit crew, FPV flights).
+     Stills share one grade: grade.py --preset sombrio --saturacao 0.95 --contraste 1.14 --sombras=-0.03,0.0,0.05 --luzes=0.05,0.02,-0.04 --grao 0.014 --vinheta 0.3
+     Videos: ffmpeg eq=contrast=1.14:saturation=0.7:brightness=-0.03:gamma=0.9,colorbalance=rs=-0.05:gs=-0.01:bs=0.07:rm=0.02:bm=-0.01:rh=0.07:gh=0.02:bh=-0.06,vignette=PI/5. Photos: grade.py --preset sombrio --gamma 1.22 --saturacao 0.7 --contraste 1.15 --sombras=-0.05,-0.01,0.07 --luzes=0.07,0.02,-0.06 --grao 0.012 --vinheta 0.3. Grey slides add CSS grayscale.
+   COLOUR+TYPE: ink #0B0B0D, paper #F3F1EC, Red Bull-ish red #E4002B, yellow #FFC906.
+     Big Shoulders Display 900 for titles, Instrument Sans for text and labels.
+   LAYOUT: each slide its own composition: full-bleed footage, split, vertical stats, timeline, tower, panels, instruments, board, spotlight. */
+:root{color-scheme:dark;--ink:#0B0B0D;--paper:#F3F1EC;--red:#E4002B;--yel:#FFC906;--mute:#B9B6AE;--disp:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;--sans:'Instrument Sans',Arial,sans-serif;--urb:'Urbanist','Instrument Sans',Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);overflow:hidden}
+body{font:17px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+.ttl{font-family:var(--disp);font-weight:900;text-transform:uppercase;line-height:.88;letter-spacing:.005em;margin:0}
+.lbl{font:600 clamp(10px,.95vw,13px)/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase}
+.lede{font:400 clamp(17px,1.75vw,26px)/1.35 var(--sans);color:var(--mute);margin:0;max-width:40ch}
+.say{font:italic 500 clamp(20px,2.3vw,36px)/1.2 var(--sans);margin:0;max-width:34ch}
+.yel{color:var(--yel)}.red{color:var(--red)}[data-e]{white-space:pre-line}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.deck{display:flex;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100vw;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;isolation:isolate;background:var(--ink)}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;transform:scale(1.06);transition:transform 9s cubic-bezier(.15,.6,.2,1),filter 1.4s ease,opacity .6s ease;filter:brightness(.55)}
+.s.on .bg{transform:scale(1);filter:brightness(1)}
+/* unseen = grey */
+.s.grey .bg,.s.grey.on .bg{filter:grayscale(1) brightness(.42) contrast(1.1)}
+.sh{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.l{background:linear-gradient(90deg,rgba(11,11,13,.92) 0%,rgba(11,11,13,.55) 45%,rgba(11,11,13,0) 100%)}
+.rr{background:linear-gradient(270deg,rgba(11,11,13,.92) 0%,rgba(11,11,13,.55) 45%,rgba(11,11,13,0) 100%)}
+.b{background:linear-gradient(180deg,rgba(11,11,13,.25) 0%,rgba(11,11,13,.05) 35%,rgba(11,11,13,.92) 100%)}
+.in{position:absolute;inset:0;padding:clamp(64px,9vh,110px) clamp(20px,6vw,110px) clamp(96px,13vh,140px) clamp(56px,8vw,140px);display:flex;flex-direction:column;justify-content:flex-end}
+.r{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform 1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*130ms + 200ms)}
+.s.on .r{opacity:1;transform:none}
+.ck{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.s.go .ck{opacity:1;transform:none}
+.s[data-click]{cursor:pointer}
+.t1{font-size:clamp(70px,min(16vw,27vh),300px)}.t2{font-size:clamp(56px,min(12vw,20vh),230px)}.t3{font-size:clamp(40px,min(6.8vw,11.5vh),124px)}.t4{font-size:clamp(32px,min(5.2vw,8.8vh),96px)}
+.src{position:absolute;left:clamp(56px,8vw,140px);bottom:clamp(72px,10vh,100px);margin:0;color:rgba(243,241,236,.5)}
+.num{margin:0;display:inline-flex;align-items:flex-start;font-family:var(--disp);font-weight:900;line-height:.82;font-variant-numeric:tabular-nums}
+.num .u{font-size:.3em;line-height:1;margin:.08em .06em 0}
+.kick{font:600 clamp(10px,.95vw,13px)/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--yel);margin:0 0 1.1em}
+.grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:40;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:g 1s steps(6) infinite}
+@keyframes g{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:39;box-shadow:inset 0 0 22vmax rgba(0,0,0,.4)}
+.hud{position:fixed;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:clamp(16px,3vh,30px) clamp(20px,6vw,110px);pointer-events:none}
+.bot{bottom:0;padding-right:calc(13.6vw + 12px)}
+.hud,.hud .nav button,.ticks button::after{transition:color .4s,border-color .4s,background .4s,opacity .4s}
+/* chrome KTB */
+.ktag{position:fixed;left:0;top:15.18vh;width:3.88vw;height:73.92vh;display:grid;place-items:center;z-index:45;pointer-events:none;transition:opacity .4s,color .4s;color:#F3EEE5}
+.ktag span{display:block;transform:rotate(-90deg);font:400 min(.833vw,1.48vh)/1 var(--urb);white-space:nowrap}
+.klogo{position:fixed;left:87.55vw;top:89.35vh;width:11.54vw;height:8.97vh;z-index:45;pointer-events:none}
+.klogo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:left top;transition:opacity .4s}
+.klogo .dk{opacity:0}
+body.light .klogo .dk{opacity:1}body.light .klogo .lt{opacity:0}
+body.light .ktag{color:#1c1c1c}
+body.notag .ktag{opacity:0}
+body.light .hud{color:#1c1c1c}
+body.light .nav button{border-color:rgba(28,28,28,.4);color:#1c1c1c}
+body.light .nav button:hover,body.light .nav button:focus-visible{background:#1c1c1c;color:#F1EEE5}
+body.light .ticks button::after{background:rgba(28,28,28,.25)}
+body.light #cnt,body.light .ticks{opacity:0;pointer-events:none}
+body.light .grain{opacity:.04}body.light .vig{opacity:0}
+.nav{display:flex;gap:10px;pointer-events:auto;align-items:center}
+.nav button{all:unset;cursor:pointer;width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(243,241,236,.35);border-radius:50%;color:var(--paper);font:18px var(--sans);transition:background .3s,border-color .3s}
+.nav button:hover,.nav button:focus-visible{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+#cnt{font:600 clamp(10px,.95vw,13px)/1 var(--sans);letter-spacing:.18em}
+.ticks{display:flex;gap:5px;pointer-events:auto}
+.ticks button{all:unset;cursor:pointer;width:clamp(8px,1.5vw,24px);height:44px;display:flex;align-items:center}
+.ticks button::after{content:"";width:100%;height:2px;background:rgba(243,241,236,.3);transition:background .3s,height .3s}
+.ticks button[aria-current=true]::after{background:var(--yel);height:4px}
+@media(max-width:600px){.ticks{display:none}}
+/* modo edição */
+.editbar{position:fixed;left:50%;top:clamp(56px,8vh,80px);transform:translateX(-50%);z-index:60;display:none;gap:10px;align-items:center;background:var(--paper);color:var(--ink);padding:8px 10px 8px 18px;border-radius:40px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+body.editing .editbar{display:flex}
+.editbar button{all:unset;cursor:pointer;padding:8px 14px;border-radius:30px;font:600 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.editbar .go{background:var(--ink);color:var(--paper)}.editbar .ghost{border:1px solid var(--ink)}
+.editbar button:focus-visible{outline:2px solid var(--red)}
+#saved{font:600 12px/1 var(--sans);letter-spacing:.1em;min-width:13ch}
+body.editing [data-e]{outline:1px dashed rgba(228,0,43,.8);outline-offset:4px;cursor:text;border-radius:2px}
+body.editing [data-e]:focus{outline:2px solid var(--red);background:rgba(11,11,13,.35)}
+body.editing .r,body.editing .ck{opacity:1!important;transform:none!important}
+</style>
+
+<div class="grain" aria-hidden="true"></div><div class="vig" aria-hidden="true"></div>
+<div class="hud bot"><span id="cnt">01 / 26</span><div class="ticks" id="ticks"></div><div class="nav"><button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button></div></div>
+<div class="ktag" aria-hidden="true"><span>KILL THE BOSS IS A MOVEMENT. LET’S KILL THE ADS. LET’S BUILD STORIES!</span></div>
+<div class="klogo"><img class="lt" src="img/logo-light.png" alt="Kill the Boss Entertainment Company"><img class="dk" src="img/logo-dark.png" alt=""></div>
+
+<main class="deck" id="deck" tabindex="0">
+
+<!-- 00 CAPA KTB -->
+<style>
+.ktbcover .kbig{position:absolute;left:6.34%;top:43.7%;width:min(26.43vw,46.7vh);aspect-ratio:3.03/1;height:auto}
+.ktbcover .ktline{position:absolute;left:5.41%;top:calc(43.7% + min(26.43vw,46.7vh)/3.03 + .6vh);width:25.3%;margin:0;padding:0 0 0 .6%;font:400 min(.73vw,1.3vh)/1.45 var(--urb);color:#F2EEE5}
+.ktbcover .yr{position:absolute;right:0;top:0;width:3.5%;height:12.23%;display:grid;place-items:center}
+.ktbcover .yr span{writing-mode:vertical-rl;transform:rotate(180deg);font:900 min(1.146vw,2.04vh)/1 var(--urb);color:#fff}
+.ktbcover .bg{filter:none!important}
+</style>
+<section class="s ktbcover" data-chrome="notag" aria-label="Kill the Boss">
+<video class="bg" src="img/shibuya.mp4" poster="img/shibuya.jpg" autoplay muted loop playsinline aria-label="Timelapse of the Shibuya crossing, Tokyo"></video>
+<div class="sh" style="background:rgba(13,12,12,.38)"></div>
+<img class="kbig" src="img/ktb-big.png" alt="KTB.">
+<p class="ktline">KILL THE BOSS IS A MOVEMENT. LET’S KILL THE ADS. LET’S BUILD STORIES!</p>
+<div class="yr"><span>2026</span></div>
+</section>
+
+<!-- 01 TITLE -->
+<section class="s" id="title" aria-label="Red Bull Originals">
+<video class="bg" data-auto src="img/v-track.mp4" poster="img/v-track.jpg" muted loop playsinline aria-label="Race cars on a circuit seen from directly above"></video>
+<div class="sh" style="background:linear-gradient(180deg,rgba(11,11,13,.15),rgba(11,11,13,.75))"></div>
+<div class="in" style="justify-content:center">
+<h1 class="ttl t1 r" data-e="title.t">Red Bull
+Originals</h1>
+<p class="say r" style="--i:1;margin-top:.6em" data-e="title.s">Talent before the spotlight.</p>
+</div>
+</section>
+
+<!-- 02 Red Bull's world, in colour -->
+<section class="s" id="consagracao" aria-label="Where the extraordinary happens">
+<video class="bg" data-auto src="img/v-jump.mp4" poster="img/v-jump.jpg" muted loop playsinline aria-label="A mountain biker launching off a jump"></video>
+<div class="sh l"></div>
+<div class="in" style="justify-content:center">
+<h2 class="ttl t3 r" style="max-width:12ch" data-e="cons.t">Red Bull has always been where the <span class="yel">extraordinary</span> happens.</h2>
+</div>
+</section>
+
+<!-- 03 the colour drains: before the podium -->
+<style>
+#antes .bg{transition:filter 2.2s ease,transform 9s cubic-bezier(.15,.6,.2,1)}
+#antes.go .bg{filter:grayscale(1) brightness(.38) contrast(1.1)!important}
+</style>
+<section class="s" id="antes" data-click aria-label="Before the podium">
+<img class="bg" src="img/title.jpg" alt="A race car blurred by speed on a track at night">
+<div class="sh b"></div>
+<div class="in">
+<h2 class="ttl t3 ck" style="max-width:15ch;transition-delay:.6s" data-e="antes.t">But every extraordinary performance starts long before the podium.</h2>
+<p class="lede ck" style="margin-top:1em;transition-delay:1s" data-e="antes.s">Usually when nobody is watching yet.</p>
+</div>
+</section>
+
+<!-- 04 grey: the cost -->
+<section class="s grey" id="acesso" data-click aria-label="The cost of access">
+<img class="bg" src="img/karts.jpg" alt="Kart drivers racing side by side">
+<div class="sh l"></div>
+<div class="in" style="justify-content:center">
+<p class="num yel r" style="font-size:clamp(110px,min(20vw,32vh),370px)"><span class="u">£</span><span class="cnt" data-e="acesso.n">8</span><span class="u">m</span></p>
+<p class="lede r" style="--i:1;margin-top:1em;color:var(--paper)" data-e="acesso.s">That is what it can take to get a driver from karting to the doorstep of Formula 1, according to David Coulthard.</p>
+<p class="say ck red" style="margin-top:.9em;font-weight:500;font-style:normal;font-family:var(--disp);font-weight:900;text-transform:uppercase;font-size:clamp(30px,3.6vw,60px);line-height:.95" data-e="acesso.q">Talent is everywhere. Access isn’t.</p>
+</div>
+<p class="lbl src" data-e="acesso.f">Source: David Coulthard, interviewed by Motorsport.com</p>
+</section>
+
+<!-- 05 grey: off camera -->
+<section class="s grey" id="bastidor" data-click aria-label="Off camera">
+<img class="bg" src="img/offcamera.jpg" alt="A camera operator filming in a dark studio">
+<div class="sh rr"></div>
+<div class="in" style="align-items:flex-end;text-align:right;justify-content:center">
+<h2 class="ttl t4 r" style="max-width:15ch" data-e="bast.t">Talent shows turned discovery into entertainment.</h2>
+<h2 class="ttl t4 yel ck" style="max-width:15ch;margin-top:.35em" data-e="bast.r">In sport, it still happens off camera.</h2>
+<p class="lede ck" style="margin-top:1.2em;transition-delay:.3s" data-e="bast.s">Scouts and academies decide careers far from the fans, even though fans love following someone before they make it.</p>
+</div>
+</section>
+
+<!-- 06 the question: the talents come into colour -->
+<style>
+#provocacao{background:#070709}
+#provocacao .mosaic{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;z-index:-3}
+#provocacao .mosaic video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.3);transition:filter 1.6s ease}
+#provocacao.go .mosaic video{filter:brightness(.62)}
+#provocacao.go .mosaic video:nth-child(2){transition-delay:.25s}#provocacao.go .mosaic video:nth-child(3){transition-delay:.5s}
+#provocacao .q{position:absolute;left:clamp(56px,8vw,140px);right:clamp(20px,6vw,110px);bottom:clamp(110px,16vh,180px)}
+#provocacao .q .ttl{font-size:clamp(40px,min(6.8vw,11.5vh),124px);max-width:17ch;text-shadow:0 4px 40px rgba(0,0,0,.6)}
+#provocacao .pre{position:absolute;left:clamp(56px,8vw,140px);bottom:clamp(110px,16vh,180px);margin:0;color:#8f8f8f;transition:opacity .5s}
+#provocacao.go .pre{opacity:0}
+</style>
+<section class="s" id="provocacao" data-click aria-label="The question">
+<div class="mosaic" aria-hidden="true">
+<video src="img/v-sim.mp4" poster="img/v-sim.jpg" muted loop playsinline></video>
+<video src="img/v-pitf1.mp4" poster="img/v-pitf1.jpg" muted loop playsinline></video>
+<video src="img/v-fpv.mp4" poster="img/v-fpv.jpg" muted loop playsinline></video>
+</div>
+<p class="lbl pre" data-e="prov.pre">Unseen talent</p>
+<div class="q ck"><h2 class="ttl" data-e="prov.t">What if discovering these talents became the <span class="yel">entertainment</span> itself?</h2></div>
+</section>
+
+<!-- 07 three properties -->
+<style>
+#tres .bg{opacity:0}#tres .bg.cur{opacity:1}
+#tres .rows{display:flex;flex-direction:column;max-width:1250px}
+#tres .row{display:flex;align-items:baseline;gap:clamp(20px,4vw,64px);padding:clamp(14px,2.4vh,26px) 0;border-top:1px solid rgba(243,241,236,.25);cursor:pointer;transition:opacity .4s}
+#tres .rows:hover .row:not(:hover){opacity:.4}
+#tres .row .ttl{font-size:clamp(44px,min(7vw,11vh),130px);width:clamp(220px,32vw,560px);flex:none;transition:color .3s}
+#tres .row:hover .ttl,#tres .row.cur .ttl{color:var(--yel)}
+#tres .row p{margin:0;font:400 clamp(16px,1.6vw,25px)/1.3 var(--sans);color:var(--paper)}
+</style>
+<section class="s" id="tres" aria-label="Three properties">
+<video class="bg cur" data-k="0" src="img/v-sim.mp4" poster="img/v-sim.jpg" muted loop playsinline aria-label="Hands on a racing simulator wheel"></video>
+<video class="bg" data-k="1" src="img/v-pitf1b.mp4" poster="img/v-pitf1b.jpg" muted loop playsinline aria-label="A Formula 1 crew pushing a car down the pit lane"></video>
+<video class="bg" data-k="2" src="img/v-fpv.mp4" poster="img/v-fpv.jpg" muted loop playsinline aria-label="An FPV drone flying fast over rocks"></video>
+<div class="sh" style="background:rgba(11,11,13,.62)"></div>
+<div class="in">
+<div class="rows">
+<div class="row r cur" data-k="0"><h3 class="ttl" data-e="tres.1t">Offscreen</h3><p data-e="tres.1d">Simulator players taking their skills into the real world.</p></div>
+<div class="row r" style="--i:1" data-k="1"><h3 class="ttl" data-e="tres.2t">Pit Crew</h3><p data-e="tres.2d">The crew that wins races in under two seconds.</p></div>
+<div class="row r" style="--i:2" data-k="2"><h3 class="ttl" data-e="tres.3t">First Person</h3><p data-e="tres.3d">Drone pilots who turn sport into cinema.</p></div>
+</div>
+</div>
+</section>
+
+<!-- 08 OFFSCREEN: drag from sim to real -->
+<style>
+#off-abre .split{position:absolute;inset:0;z-index:-3;cursor:ew-resize;--x:55%}
+#off-abre .split img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#off-abre .split .sim{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#off-abre .handle{position:absolute;top:0;bottom:0;left:var(--x);width:2px;background:var(--yel);transform:translateX(-1px)}
+#off-abre .handle::after{content:"";position:absolute;top:50%;left:50%;width:46px;height:46px;border-radius:50%;background:var(--yel);transform:translate(-50%,-50%);box-shadow:0 0 0 6px rgba(255,201,6,.25)}
+#off-abre .in{pointer-events:none}
+</style>
+<section class="s" id="off-abre" aria-label="Offscreen">
+<div class="split" id="split"><img src="img/circuit.jpg" alt="Race cars on a real circuit"><img class="sim" src="img/circuit-sim.jpg" alt="The same circuit rendered as a pixelated game"><div class="handle"></div></div>
+<div class="sh b"></div>
+<div class="in">
+<h2 class="ttl t2 r" style="--i:1" data-e="off.t">Offscreen</h2>
+<p class="say r" style="--i:2;margin-top:.4em" data-e="off.s">From virtual skills to real-world performance.</p>
+</div>
+</section>
+
+<!-- 09 numbers, stacked -->
+<style>
+#off-geracao .wrap{position:absolute;inset:0;display:grid;grid-template-columns:1fr minmax(320px,40vw);gap:clamp(24px,5vw,90px);align-items:center;padding:clamp(64px,9vh,110px) clamp(20px,6vw,110px) clamp(110px,15vh,160px) clamp(56px,8vw,140px)}
+#off-geracao .stack{display:flex;flex-direction:column}
+#off-geracao .st{display:grid;grid-template-columns:auto 1fr;gap:clamp(14px,1.6vw,28px);align-items:center;padding:clamp(10px,1.8vh,20px) 0;border-top:1px solid rgba(243,241,236,.25)}
+#off-geracao .num{font-size:clamp(56px,min(7.5vw,12.5vh),140px);color:var(--yel)}
+#off-geracao .st p.d{margin:0;font:400 clamp(14px,1.3vw,20px)/1.3 var(--sans);color:var(--paper)}
+</style>
+<section class="s" id="off-geracao" aria-label="A generation trained on screens">
+<img class="bg" src="img/pedals.jpg" alt="Simulator pedals lit by blue light">
+<div class="sh l"></div>
+<div class="wrap">
+<h2 class="ttl t4 r" style="max-width:13ch" data-e="gen.t">A whole generation trained where access was possible: on a screen.</h2>
+<div class="stack">
+<div class="st r" style="--i:1"><p class="num"><span class="cnt" data-e="gen.1n">15</span><span class="u">m</span></p><p class="d" data-e="gen.1d">virtual pilots on Microsoft Flight Simulator</p></div>
+<div class="st r" style="--i:2"><p class="num"><span class="cnt" data-e="gen.2n">1.5</span><span class="u">m</span></p><p class="d" data-e="gen.2d">active players on Virtual Regatta, the official eSailing platform</p></div>
+<div class="st r" style="--i:3"><p class="num"><span class="cnt" data-e="gen.3n">23</span><span class="u">k</span></p><p class="d" data-e="gen.3d">drivers in a single 24-hour virtual race on iRacing</p></div>
+</div>
+</div>
+<p class="lbl src" data-e="gen.f">Sources: Xbox/Microsoft (2024); Virtual Regatta and World Sailing; iRacing Daytona 24 (2025)</p>
+</section>
+
+<!-- 10 precedent: from the console to Le Mans -->
+<style>
+#off-precedente .line{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(14px,2vw,30px);margin-top:clamp(26px,5vh,56px);max-width:1200px}
+#off-precedente .pt{display:flex;flex-direction:column;gap:.3em}
+#off-precedente .pt b{font:900 clamp(40px,5vw,90px)/.9 var(--disp)}
+#off-precedente .pt span{font:600 clamp(10px,.95vw,13px)/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+#off-precedente .track{height:3px;background:rgba(243,241,236,.2);position:relative;overflow:hidden}
+#off-precedente .track::after{content:"";position:absolute;inset:0;background:var(--yel);transform:scaleX(0);transform-origin:left;transition:transform 1.6s cubic-bezier(.6,0,.2,1)}
+#off-precedente.go .track::after{transform:none}
+#off-precedente .end{opacity:.25;transition:opacity .6s 1.4s}
+#off-precedente.go .end{opacity:1}
+#off-precedente.go .end b{color:var(--yel)}
+</style>
+<section class="s" id="off-precedente" data-click aria-label="It has happened before">
+<img class="bg" src="img/formula.jpg" alt="A single-seater race car cornering on a track">
+<div class="sh" style="background:linear-gradient(180deg,rgba(11,11,13,.85),rgba(11,11,13,.55) 55%,rgba(11,11,13,.9))"></div>
+<div class="in" style="justify-content:center">
+<h2 class="ttl t3 r" data-e="prec.t">It has happened before.</h2>
+<p class="lede r" style="--i:1;margin-top:1em;color:var(--paper)" data-e="prec.s">In 2011, a young man who had only ever raced in a video game beat 90,000 entrants in a selection programme. A few years later, he was racing at Le Mans.</p>
+<div class="line r" style="--i:2">
+<div class="pt"><b>2011</b><span data-e="prec.a">Video game</span></div>
+<div class="track"></div>
+<div class="pt end"><b data-e="prec.bb">Le Mans</b><span data-e="prec.b">24 Hours</span></div>
+</div>
+<p class="say ck" style="margin-top:1.4em;transition-delay:1.6s" data-e="prec.q">The question isn’t whether it’s possible. It’s who tells this story now.</p>
+</div>
+<p class="lbl src" data-e="prec.f">Jann Mardenborough, GT Academy (Nissan and PlayStation)</p>
+</section>
+
+<!-- 11 the route, as a timing tower -->
+<style>
+#off-formato .wrap{position:absolute;inset:0;display:grid;grid-template-columns:1fr minmax(300px,36vw);gap:clamp(24px,5vw,90px);align-items:center;padding:clamp(64px,9vh,110px) clamp(20px,6vw,110px) clamp(96px,13vh,140px) clamp(56px,8vw,140px)}
+#off-formato .tower{border-left:3px solid var(--yel)}
+#off-formato .row{display:grid;grid-template-columns:2em 1fr;gap:.9em;align-items:center;padding:clamp(12px,2.1vh,22px) 1.1em;cursor:pointer;opacity:.35;transition:opacity .4s,background .4s}
+#off-formato .row.lit{opacity:1}
+#off-formato .row.now{background:linear-gradient(90deg,rgba(255,201,6,.16),transparent)}
+#off-formato .row:hover{opacity:.75}#off-formato .row.lit:hover{opacity:1}
+#off-formato .pos{font:900 clamp(26px,2.8vw,48px)/1 var(--disp);color:var(--yel)}
+#off-formato .row b{display:block;font:900 clamp(24px,2.4vw,40px)/1 var(--disp);text-transform:uppercase}
+#off-formato .row span.d{display:block;margin-top:.25em;font:400 clamp(13px,1.15vw,18px)/1.3 var(--sans);color:var(--mute)}
+</style>
+<section class="s" id="off-formato" aria-label="How it works">
+<img class="bg" src="img/kartgarage.jpg" alt="Rows of empty go-karts in a garage">
+<div class="sh" style="background:linear-gradient(270deg,rgba(11,11,13,.92),rgba(11,11,13,.6) 50%,rgba(11,11,13,.45))"></div>
+<div class="wrap">
+<h2 class="ttl t3 r" style="max-width:11ch" data-e="fmt.t">A competition where the prize is the beginning.</h2>
+<div class="tower r" style="--i:1">
+<div class="row lit now"><span class="pos">1</span><span><b data-e="fmt.1k">Casting</b><span class="d" data-e="fmt.1d">We recruit the best simulator players.</span></span></div>
+<div class="row"><span class="pos">2</span><span><b data-e="fmt.2k">Training</b><span class="d" data-e="fmt.2d">Professionals prepare them for the real thing.</span></span></div>
+<div class="row"><span class="pos">3</span><span><b data-e="fmt.3k">Challenges</b><span class="d" data-e="fmt.3d">Each round moves closer to reality.</span></span></div>
+<div class="row"><span class="pos">4</span><span><b data-e="fmt.4k">Prize</b><span class="d" data-e="fmt.4d">A scholarship and a way into the profession.</span></span></div>
+</div>
+</div>
+</section>
+
+<!-- 12 three seasons: panels that play -->
+<style>
+#off-temporadas .panels{position:absolute;inset:0;display:flex}
+#off-temporadas .pan{flex:1;position:relative;overflow:hidden;cursor:pointer;transition:flex 1s cubic-bezier(.3,.7,.2,1)}
+#off-temporadas .pan+.pan{border-left:2px solid var(--ink)}
+#off-temporadas .panels:hover .pan:hover{flex:1.9}
+#off-temporadas .pan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.5) saturate(.85);transition:filter .8s}
+#off-temporadas .pan:hover video{filter:brightness(.9) saturate(1.05)}
+#off-temporadas .pan::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(11,11,13,.88))}
+#off-temporadas .cap{position:absolute;left:clamp(24px,2.6vw,48px);right:24px;bottom:clamp(110px,16vh,170px);z-index:1}
+#off-temporadas .pan:first-child .cap{left:calc(3.88vw + 28px)}
+#off-temporadas .cap .kick{margin-bottom:.7em}
+#off-temporadas .cap .ttl{font-size:clamp(34px,min(4.8vw,8.5vh),92px)}
+#off-temporadas .head{position:absolute;left:calc(3.88vw + 28px);top:clamp(64px,9vh,110px);z-index:2;pointer-events:none;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+</style>
+<section class="s" id="off-temporadas" aria-label="Three seasons">
+<div class="panels">
+<div class="pan"><video src="img/v-clouds.mp4" poster="img/v-clouds.jpg" muted loop playsinline aria-label="Flying above the clouds, seen from the cockpit"></video><div class="cap"><p class="kick" data-e="temp.1k">S01 · Air</p><h3 class="ttl" data-e="temp.1t">Ungrounded</h3></div></div>
+<div class="pan"><video src="img/v-night.mp4" poster="img/v-night.jpg" muted loop playsinline aria-label="Race cars on a track at night"></video><div class="cap"><p class="kick" data-e="temp.2k">S02 · Land</p><h3 class="ttl" data-e="temp.2t">Rig to Grid</h3></div></div>
+<div class="pan"><video src="img/v-sail.mp4" poster="img/v-sail.jpg" muted loop playsinline aria-label="A sailboat at sea seen from a drone"></video><div class="cap"><p class="kick" data-e="temp.3k">S03 · Water</p><h3 class="ttl" data-e="temp.3t">Sea Trial</h3></div></div>
+</div>
+<h2 class="ttl t4 head r" data-e="temp.t">One franchise,
+three seasons.</h2>
+</section>
+
+<!-- 13 S01: attitude indicator -->
+<style>
+#off-s01 .adi{position:absolute;right:clamp(40px,7vw,130px);top:50%;width:min(28vw,46vh);aspect-ratio:1;transform:translateY(-50%);pointer-events:none}
+#off-s01 .adi .ball{transition:transform .25s ease-out;transform-origin:100px 100px}
+#off-s01 .in{max-width:62%}
+.facts{display:flex;gap:clamp(24px,4vw,64px);margin-top:clamp(24px,5vh,56px)}
+.facts>div{flex:1;border-top:2px solid var(--yel);padding-top:.8em}
+.facts .lbl{color:var(--yel);margin:0 0 .5em}
+.facts p.d{margin:0;font:400 clamp(14px,1.35vw,21px)/1.32 var(--sans);color:var(--paper)}
+</style>
+<section class="s" id="off-s01" aria-label="Ungrounded">
+<video class="bg" data-auto src="img/v-clouds.mp4" poster="img/v-clouds.jpg" muted loop playsinline aria-label="Flying above the clouds, seen from the cockpit"></video>
+<div class="sh l"></div>
+<svg class="adi" viewBox="0 0 200 200" aria-hidden="true">
+<defs><clipPath id="adc"><circle cx="100" cy="100" r="84"/></clipPath></defs>
+<circle cx="100" cy="100" r="96" fill="rgba(11,11,13,.6)" stroke="#FFC906" stroke-width="2"/>
+<g clip-path="url(#adc)"><g class="ball" id="ball"><rect x="-100" y="-100" width="400" height="200" fill="#3A7BC8" opacity=".5"/><rect x="-100" y="100" width="400" height="200" fill="#6A4A2A" opacity=".55"/><line x1="-100" y1="100" x2="300" y2="100" stroke="#fff" stroke-width="1.5"/>
+<g stroke="#fff" stroke-width="1" opacity=".8"><line x1="85" y1="80" x2="115" y2="80"/><line x1="90" y1="90" x2="110" y2="90"/><line x1="90" y1="110" x2="110" y2="110"/><line x1="85" y1="120" x2="115" y2="120"/></g></g></g>
+<g stroke="#FFC906" stroke-width="4" fill="none" stroke-linecap="round"><path d="M52 100h30l8 8"/><path d="M148 100h-30l-8 8"/></g><circle cx="100" cy="100" r="3" fill="#FFC906"/>
+</svg>
+<div class="in">
+<h2 class="ttl t2 r" data-e="s01.t">Ungrounded</h2>
+<p class="say r" style="--i:1;margin-top:.5em" data-e="s01.s">Knowing every system of an aircraft is not the same as feeling the weight of a real flight.</p>
+<div class="facts r" style="--i:2">
+<div><p class="lbl" data-e="s01.1k">Safety</p><p class="d" data-e="s01.1d">Emergencies only in professional simulators. In the air, always with an instructor.</p></div>
+<div><p class="lbl" data-e="s01.2k">Prize</p><p class="d" data-e="s01.2d">An aviation training scholarship with career mentoring.</p></div>
+</div>
+</div>
+</section>
+
+<!-- 14 S02: telemetry -->
+<style>
+#off-s02 .wrap{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:1fr auto;gap:clamp(18px,3vh,36px) clamp(24px,4vw,70px);padding:clamp(64px,9vh,110px) clamp(20px,6vw,110px) clamp(100px,14vh,150px) clamp(56px,8vw,140px)}
+#off-s02 .head{grid-column:1;grid-row:1;align-self:end}
+#off-s02 .chart{grid-column:2;grid-row:1/3;align-self:center;display:flex;flex-direction:column;gap:14px;background:rgba(11,11,13,.55);padding:clamp(16px,2vw,28px);border-top:2px solid var(--yel)}
+#off-s02 .chart svg{width:100%;height:auto;display:block}
+#off-s02 .chart path{fill:none;stroke-width:3;stroke-dasharray:3000;stroke-dashoffset:3000}
+#off-s02.on .chart path{animation:draw 3.2s cubic-bezier(.4,0,.2,1) .6s forwards}
+#off-s02.on .chart path+path{animation-delay:1s}
+#off-s02 .chart .axis{stroke:rgba(243,241,236,.15);stroke-width:1;stroke-dasharray:none;animation:none!important;stroke-dashoffset:0}
+#off-s02 .lg{display:flex;gap:1.6em;margin:0}
+#off-s02 .facts{grid-column:1;grid-row:2;margin-top:0}
+@keyframes draw{to{stroke-dashoffset:0}}
+</style>
+<section class="s" id="off-s02" aria-label="Rig to Grid">
+<video class="bg" data-auto src="img/v-night.mp4" poster="img/v-night.jpg" muted loop playsinline aria-label="Race cars on a track at night"></video>
+<div class="sh" style="background:linear-gradient(90deg,rgba(11,11,13,.9),rgba(11,11,13,.55) 55%,rgba(11,11,13,.45))"></div>
+<div class="wrap">
+<div class="head">
+<h2 class="ttl t2 r" data-e="s02.t">Rig to Grid</h2>
+<p class="say r" style="--i:1;margin-top:.5em" data-e="s02.s">What survives when the G-force is no longer simulated?</p>
+</div>
+<div class="chart r" style="--i:2">
+<p class="lbl lg" aria-hidden="true"><span class="yel">— Sim lap</span><span class="red">— Real lap</span></p>
+<svg viewBox="0 0 1000 320" aria-hidden="true">
+<line class="axis" x1="0" y1="80" x2="1000" y2="80"/><line class="axis" x1="0" y1="160" x2="1000" y2="160"/><line class="axis" x1="0" y1="240" x2="1000" y2="240"/>
+<path stroke="#FFC906" d="M0 270 C80 270 110 70 190 70 S270 70 300 220 S360 290 410 130 S480 50 550 50 S620 250 660 250 S740 80 800 80 S900 80 940 200 S980 270 1000 270"/>
+<path stroke="#E4002B" d="M0 230 C80 230 115 50 190 50 S280 50 305 250 S365 310 415 100 S485 30 555 30 S625 280 665 280 S745 60 805 60 S905 60 945 220 S985 290 1000 290"/>
+</svg>
+</div>
+<div class="facts r" style="--i:3">
+<div><p class="lbl" data-e="s02.1k">Journey</p><p class="d" data-e="s02.1d">From reading telemetry on a screen to handling a real car on a real track.</p></div>
+<div><p class="lbl" data-e="s02.2k">Prize</p><p class="d" data-e="s02.2d">Training and, potentially, a funded season in an entry-level series.</p></div>
+</div>
+</div>
+</section>
+
+<!-- 15 S03: wind compass -->
+<style>
+#off-s03 .compass{position:absolute;right:clamp(40px,7vw,130px);top:clamp(70px,10vh,120px);width:min(17vw,27vh);aspect-ratio:1;pointer-events:none}
+#off-s03 .needle{transition:transform .35s ease-out;transform-origin:100px 100px}
+</style>
+<section class="s" id="off-s03" aria-label="Sea Trial">
+<video class="bg" data-auto src="img/v-sail.mp4" poster="img/v-sail.jpg" muted loop playsinline aria-label="A sailboat at sea seen from a drone"></video>
+<div class="sh" style="background:linear-gradient(180deg,rgba(11,11,13,.35) 0%,rgba(11,11,13,.2) 40%,rgba(11,11,13,.92) 100%)"></div>
+<svg class="compass" viewBox="0 0 200 200" aria-hidden="true">
+<circle cx="100" cy="100" r="94" fill="rgba(11,11,13,.6)" stroke="#FFC906" stroke-width="2"/>
+<g fill="#FFC906" font-family="Instrument Sans, Arial, sans-serif" font-weight="600" font-size="15" text-anchor="middle"><text x="100" y="27">N</text><text x="180" y="105">E</text><text x="100" y="186">S</text><text x="20" y="105">W</text></g>
+<g class="needle" id="needle"><path d="M100 34 L110 100 L100 92 L90 100 Z" fill="#E4002B"/><path d="M100 166 L110 100 L100 108 L90 100 Z" fill="#F3F1EC" opacity=".7"/></g>
+<circle cx="100" cy="100" r="4" fill="#FFC906"/>
+</svg>
+<div class="in" style="align-items:center;text-align:center">
+<h2 class="ttl t2 r" data-e="s03.t">Sea Trial</h2>
+<p class="say r" style="--i:1;margin-top:.5em" data-e="s03.s">At sea, not everything can be controlled. And nothing is done alone.</p>
+<div class="facts r" style="--i:2;text-align:left;width:min(100%,860px)">
+<div><p class="lbl" data-e="s03.1k">Journey</p><p class="d" data-e="s03.1d">Reading real wind as a crew, progressing step by step towards foiling.</p></div>
+<div><p class="lbl" data-e="s03.2k">Prize</p><p class="d" data-e="s03.2d">Training and entry into the competitive sailing circuit.</p></div>
+</div>
+</div>
+</section>
+
+<!-- 16 PIT CREW -->
+<section class="s" id="pit-abre" aria-label="Pit Crew">
+<video class="bg" data-auto data-rate="1.6" src="img/v-pitf1.mp4" poster="img/v-pitf1.jpg" muted loop playsinline aria-label="A Formula 1 crew practising a pit stop"></video>
+<div class="sh b"></div>
+<div class="in">
+<h2 class="ttl t2 r" style="--i:1" data-e="pit.t">Pit Crew</h2>
+<p class="say r" style="--i:2;margin-top:.4em" data-e="pit.s">The invisible athletes of Formula 1.</p>
+</div>
+</section>
+
+<!-- 17 PIT STOP BOARD -->
+<style>
+#pit-dado{background:radial-gradient(70% 80% at 70% 50%,#1a1a20,#070709 70%)}
+#pit-dado .grid{position:absolute;inset:0;display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,4vw,80px);align-items:center;padding:clamp(64px,9vh,110px) clamp(20px,6vw,110px) clamp(96px,13vh,140px) clamp(56px,8vw,140px)}
+#pit-dado .watch{font-size:clamp(120px,min(20vw,34vh),380px);color:var(--paper);transition:color .3s;cursor:pointer}
+#pit-dado.done .watch{color:var(--yel)}
+#pit-dado .you .num{font-size:clamp(36px,4.6vw,84px);color:#8b8b8b}
+#pit-dado .you .lbl{color:#8b8b8b;margin:clamp(14px,2.5vh,28px) 0 .4em}
+#pit-dado .car{position:relative;height:min(68vh,100%);aspect-ratio:300/520;justify-self:center}
+#pit-dado .car svg{position:absolute;inset:0;width:100%;height:100%}
+#pit-dado .bp{stroke:rgba(243,241,236,.75);stroke-width:1.2;fill:none}
+#pit-dado .bp2{stroke:rgba(243,241,236,.35);stroke-width:.8;fill:none;stroke-dasharray:4 4}
+#pit-dado .dim{fill:rgba(243,241,236,.5);font:600 8px/1 'Instrument Sans',Arial,sans-serif;letter-spacing:.12em}
+#pit-dado .blue{position:absolute;inset:-6%;background-color:transparent;background-image:linear-gradient(rgba(243,241,236,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(243,241,236,.06) 1px,transparent 1px);background-size:20px 20px;pointer-events:none}
+#pit-dado .tyre{all:unset;position:absolute;border-radius:6px;border:1.5px dashed rgba(243,241,236,.7);cursor:pointer;transition:background .15s,border-color .15s,transform .15s;display:grid;place-items:center;font:600 clamp(9px,.85vw,12px)/1 var(--sans);letter-spacing:.1em;color:rgba(243,241,236,.75)}
+#pit-dado .tyre:hover{border-color:var(--yel);color:var(--yel);transform:scale(1.04)}
+#pit-dado .tyre.on{background:var(--yel);border:1.5px solid var(--yel);color:var(--ink)}
+#pit-dado .t0{left:9%;top:16.5%;width:17.5%;height:16.5%}#pit-dado .t1{right:9%;top:16.5%;width:17.5%;height:16.5%}
+#pit-dado .t2{left:7%;top:68.5%;width:20.5%;height:19.5%}#pit-dado .t3{right:7%;top:68.5%;width:20.5%;height:19.5%}
+</style>
+<section class="s" id="pit-dado" aria-label="1.82 seconds">
+<div class="grid">
+<div>
+<p class="kick r" data-e="pd.h">World record · Red Bull Racing</p>
+<p class="num watch r"><span class="cnt" data-e="pd.n">1.82</span><span class="u">s</span></p>
+<div class="you r" style="--i:1"><p class="lbl" data-e="pd.y">Your stop</p><p class="num"><span id="yourtime">0.00</span><span class="u">s</span></p></div>
+<p class="lede ck" style="margin-top:1.4em;color:var(--paper)" data-e="pd.s">Four tyres changed. Red Bull Racing’s world record at the 2019 Brazilian Grand Prix.</p>
+<p class="say ck yel" style="margin-top:.6em;transition-delay:.25s" data-e="pd.q">Nobody does that alone.</p>
+</div>
+<div class="car r" style="--i:2">
+<div class="blue" aria-hidden="true"></div>
+<svg viewBox="0 0 300 520" aria-hidden="true">
+<path class="bp" d="M40 22 H260 V38 H40 Z"/><path class="bp" d="M60 38 V30 M240 38 V30"/>
+<path class="bp" d="M138 38 L132 120 Q128 160 120 190 L104 230 L96 300 Q92 360 104 400 L118 455 H182 L196 400 Q208 360 204 300 L196 230 L180 190 Q172 160 168 120 L162 38 Z"/>
+<path class="bp" d="M104 240 Q86 250 84 300 Q84 360 100 380 M196 240 Q214 250 216 300 Q216 360 200 380"/>
+<ellipse class="bp" cx="150" cy="235" rx="18" ry="34"/><path class="bp" d="M126 212 Q150 190 174 212"/>
+<path class="bp" d="M84 130 H120 M180 130 H216"/><path class="bp" d="M86 415 H112 M188 415 H214"/>
+<path class="bp" d="M70 470 H230 V500 H70 Z"/><path class="bp" d="M90 470 V458 M210 470 V458"/>
+<path class="bp2" d="M150 8 V512"/><path class="bp2" d="M10 130 H290 M10 410 H290"/>
+<text class="dim" x="292" y="126" text-anchor="end">AXLE F</text><text class="dim" x="292" y="406" text-anchor="end">AXLE R</text><text class="dim" x="150" y="516" text-anchor="middle">TOP VIEW · NOT TO SCALE</text>
+</svg>
+<button class="tyre t0" aria-label="Front left tyre">FL</button><button class="tyre t1" aria-label="Front right tyre">FR</button><button class="tyre t2" aria-label="Rear left tyre">RL</button><button class="tyre t3" aria-label="Rear right tyre">RR</button>
+</div>
+</div>
+<p class="lbl src" data-e="pd.f">Source: Formula 1 and Red Bull (2019)</p>
+</section>
+
+<!-- 18 alone vs together, light -->
+<style>
+#pit-tensao .facts{max-width:1250px;margin-top:clamp(28px,5vh,56px)}
+#pit-tensao .facts p.d{color:var(--paper);font-size:clamp(15px,1.5vw,23px);line-height:1.35;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+#pit-tensao .facts>div{background:rgba(11,11,13,.62);padding:.9em 1em 1em;border-top:2px solid var(--yel)}
+</style>
+<section class="s" id="pit-tensao" data-click aria-label="Work with them">
+<img class="bg" src="img/pitlane.jpg" alt="A pit crew servicing a race car, seen from above">
+<div class="sh" style="background:linear-gradient(90deg,rgba(11,11,13,.92),rgba(11,11,13,.7) 60%,rgba(11,11,13,.5))"></div>
+<div class="in" style="justify-content:center">
+<h2 class="ttl t4 r" style="max-width:22ch;color:#9a9a9a" data-e="ten.t">In a typical competition show, you beat the others.</h2>
+<h2 class="ttl t4 yel ck" style="max-width:20ch;margin-top:.3em" data-e="ten.r">Here, you have to work with them.</h2>
+<div class="facts ck" style="transition-delay:.35s">
+<div><p class="lbl" data-e="ten.1k">Casting</p><p class="d" data-e="ten.1d">Athletes and mechanics, with or without motorsport experience.</p></div>
+<div><p class="lbl" data-e="ten.2k">Judging</p><p class="d" data-e="ten.2d">Speed matters, but precision and safety count just as much.</p></div>
+<div><p class="lbl" data-e="ten.3k">Prize</p><p class="d" data-e="ten.3d">A way into the motorsport world.</p></div>
+</div>
+</div>
+</section>
+
+<!-- 19 FIRST PERSON: the flight itself; hold to go faster -->
+<style>
+#fp-abre{cursor:pointer}
+#fp-abre .bg{transition:transform .6s ease,filter 1.2s}
+#fp-abre.fast .bg{transform:scale(1.12)!important}
+#fp-abre .speed{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at center,transparent 35%,rgba(11,11,13,.75) 80%)}
+#fp-abre.fast .speed{opacity:1}
+</style>
+<section class="s" id="fp-abre" aria-label="First Person">
+<video class="bg" data-auto src="img/v-fpv.mp4" poster="img/v-fpv.jpg" muted loop playsinline aria-label="An FPV drone flying fast and low over rocky mountain terrain"></video>
+<div class="speed" aria-hidden="true"></div>
+<div class="sh b"></div>
+<div class="in">
+<h2 class="ttl t2 r" style="--i:1" data-e="fp.t">First Person</h2>
+<p class="say r" style="--i:2;margin-top:.4em" data-e="fp.s">The people who let us see sport.</p>
+</div>
+</section>
+
+<!-- 20 350 km/h -->
+<section class="s" id="fp-precedente" data-click aria-label="350 km/h">
+<video class="bg" data-auto src="img/v-skill.mp4" poster="img/v-skill.jpg" muted loop playsinline aria-label="A drone flying low and fast along a dirt road"></video>
+<div class="sh l"></div>
+<div class="in" style="justify-content:center">
+<p class="num yel r" style="font-size:clamp(110px,min(19vw,30vh),350px)"><span class="cnt" data-e="fpp.n">350</span><span class="u">km/h</span></p>
+<p class="lede r" style="--i:1;margin-top:.9em;color:var(--paper)" data-e="fpp.s">Top speed of the drone Red Bull built with Dutch Drone Gods to follow Verstappen for a full lap of Silverstone.</p>
+<p class="say ck" style="margin-top:1em" data-e="fpp.q">The camera is already the star. Now it’s time to meet the pilot.</p>
+</div>
+<p class="lbl src" data-e="fpp.f">Red Bull Drone 1 · Sources: Red Bull; The Next Web (2024)</p>
+</section>
+
+<!-- 21 SKILL / SHOT: same drone, two purposes -->
+<style>
+#fp-dinamica .bg{opacity:0;transition:opacity .7s ease}#fp-dinamica .bg.cur{opacity:1}
+#fp-dinamica .modes{display:flex;gap:clamp(24px,5vw,90px);align-items:flex-end}
+#fp-dinamica .mode{all:unset;cursor:pointer;opacity:.35;transition:opacity .4s}
+#fp-dinamica .mode:hover{opacity:.7}#fp-dinamica .mode.cur{opacity:1}
+#fp-dinamica .mode .ttl{font-size:clamp(70px,min(13vw,21vh),250px);transition:color .4s}
+#fp-dinamica .mode.cur .ttl{color:var(--yel)}
+#fp-dinamica .desc{margin:clamp(12px,2vh,22px) 0 0;min-height:1.4em;font:400 clamp(17px,1.8vw,27px)/1.3 var(--sans)}
+#fp-dinamica .desc span{display:none}#fp-dinamica .desc span.cur{display:inline}
+</style>
+<section class="s" id="fp-dinamica" aria-label="Two challenges per episode">
+<video class="bg cur" data-k="0" src="img/v-moto.mp4" poster="img/v-moto.jpg" muted loop playsinline aria-label="An FPV drone chasing a motocross rider around a dirt track"></video>
+<video class="bg" data-k="1" src="img/v-surf.mp4" poster="img/v-surf.jpg" muted loop playsinline aria-label="A drone following a surfer on a wave at sunset"></video>
+<div class="sh l"></div>
+<div class="in">
+<p class="say r" style="margin-bottom:.6em" data-e="din.q">The fastest pilot doesn’t always get the best shot.</p>
+<div class="modes r" style="--i:1">
+<button class="mode cur" data-k="0"><span class="ttl" data-e="din.1t">Skill</span></button>
+<button class="mode" data-k="1"><span class="ttl" data-e="din.2t">Shot</span></button>
+</div>
+<p class="desc r" style="--i:2"><span class="cur" data-k="0" data-e="din.1d">Technical tests of control under pressure.</span><span data-k="1" data-e="din.2d">A creative brief and an athlete to film.</span></p>
+</div>
+</section>
+
+<!-- 22 two films -->
+<style>
+#fp-dois .films{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.4vw,40px);margin-top:clamp(22px,4vh,44px)}
+#fp-dois .film video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+#fp-dois .film .n{font:900 clamp(16px,1.4vw,22px)/1 var(--disp);color:var(--yel);margin:.9em 0 .25em}
+#fp-dois .film h3{font-size:clamp(26px,3vw,54px)}
+#fp-dois .film p.d{margin:.3em 0 0;font:400 clamp(14px,1.3vw,20px)/1.3 var(--sans);color:var(--mute)}
+</style>
+<section class="s" id="fp-dois" aria-label="Two films">
+<div class="in" style="justify-content:center">
+<h2 class="ttl t4 r" data-e="dois.t">Every episode delivers two films.</h2>
+<div class="films">
+<div class="film r" style="--i:1"><video data-auto src="img/v-pilot.mp4" poster="img/v-pilot.jpg" muted loop playsinline aria-label="A drone pilot concentrating, then his hands on the controller"></video><p class="n">01</p><h3 class="ttl" data-e="dois.1t">The show</h3><p class="d" data-e="dois.1d">The journey and the creative process behind each shot.</p></div>
+<div class="film r" style="--i:2"><video data-auto src="img/v-race.mp4" poster="img/v-race.jpg" muted loop playsinline aria-label="Race cars on an oval filmed from a drone"></video><p class="n">02</p><h3 class="ttl" data-e="dois.2t">The sports film</h3><p class="d" data-e="dois.2d">Shot during the competition, released on Red Bull’s channels.</p></div>
+</div>
+<p class="lbl r" style="--i:3;margin-top:clamp(20px,3.5vh,40px);color:var(--mute)" data-e="dois.l">Prize: projects with Red Bull Media House or a partner production company</p>
+</div>
+</section>
+
+<!-- 23 the wall lights up -->
+<style>
+#papel .wall{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:4px;z-index:-3}
+#papel .wall img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) brightness(.16);transition:filter .6s}
+#papel .wall img.lit{filter:brightness(.5)}
+#papel .band{background:rgba(11,11,13,.86);padding:clamp(22px,4vh,44px) clamp(28px,4vw,64px);max-width:min(1100px,100%);border-left:4px solid var(--yel)}
+</style>
+<section class="s" id="papel" aria-label="Making careers possible">
+<div class="wall" aria-hidden="true">
+<img src="img/simrig.jpg" alt=""><img src="img/cockpitsun.jpg" alt=""><img src="img/pitlane.jpg" alt=""><img src="img/goggles.jpg" alt="">
+<img src="img/circuit.jpg" alt=""><img src="img/sail.jpg" alt=""><img src="img/fpv.jpg" alt=""><img src="img/formula.jpg" alt="">
+<img src="img/pedals.jpg" alt=""><img src="img/cinerig.jpg" alt=""><img src="img/karts.jpg" alt=""><img src="img/extraordinary.jpg" alt="">
+</div>
+<div class="in" style="justify-content:center">
+<div class="band r">
+<h2 class="ttl t4" data-e="pap.t">Not just documenting performance.</h2>
+<h2 class="ttl t4 yel" style="margin-top:.15em" data-e="pap.r">Making careers possible.</h2>
+<p class="lede" style="margin-top:1em" data-e="pap.s">Discovery platforms built to run season after season.</p>
+</div>
+</div>
+</section>
+
+<!-- 24 spotlight: the search goes on -->
+<style>
+#fim{background:#000;cursor:none}
+#fim .bg{filter:brightness(.9)!important}
+#fim .dark{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at var(--mx,60%) var(--my,45%),transparent 0,transparent 9vmax,rgba(0,0,0,.93) 17vmax);transition:opacity 1.2s ease}
+#fim.go .dark{opacity:.3}
+#fim.go{cursor:default}
+#fim .in{pointer-events:none}
+</style>
+<section class="s" id="fim" data-click aria-label="The next great talent">
+<img class="bg" src="img/startline.jpg" alt="An empty karting starting grid">
+<div class="dark" aria-hidden="true"></div>
+<div class="in" style="justify-content:center">
+<h2 class="ttl t3 r" style="max-width:14ch" data-e="fim.t">The next great talent hasn’t been found yet.</h2>
+<p class="say ck yel" style="margin-top:.7em" data-e="fim.s">Red Bull can be the one who finds them.</p>
+</div>
+</section>
+
+<!-- ENCERRAMENTO KTB -->
+<style>
+.ktbend{background:#F1EEE5;color:#1c1c1c}
+.ktbend .lets{position:absolute;left:9.5%;top:19.4%;margin:0;font:900 min(12.5vw,22.2vh)/.855 var(--urb);color:#1c1c1c;letter-spacing:.005em}
+.ktbend .lets .the{font-weight:300;font-size:.775em;letter-spacing:0;position:relative;top:-.12em;margin-left:.02em}
+.ktbend .the b{font-weight:400}
+.ktbend .hi{position:absolute;left:9.57%;top:79.93%;width:17.44%;height:15.73%;background:#1c1c1c;color:#fff;margin:0;padding:min(1.25vh,.7vw) min(1.4vw,2.5vh);font:400 min(1.5625vw,2.78vh)/1.42 var(--urb);display:flex;flex-direction:column;justify-content:center}
+.ktbend .hi b{font-weight:900}
+.ktbend .moon{position:absolute;left:49%;top:8.42%;width:min(44.45%,79vh);aspect-ratio:1;object-fit:contain}
+</style>
+<section class="s ktbend light" data-chrome="light" aria-label="Let's kill the ads">
+<p class="lets" aria-label="Let's kill the ads!">LET'S<br>Kill<span class="the">(<b>the</b>)</span><br>ADS!</p>
+<img class="moon" src="img/moon.gif" alt="An old engraving of a winking moon with a face">
+<p class="hi"><span><b>Say</b> hi!</span><span><b>hello@killtheboss.co</b></span><span>US | BR</span></p>
+</section>
+
+</main>
+
+<script>
+{
+const $=(q,c=document)=>c.querySelector(q),$$=(q,c=document)=>[...c.querySelectorAll(q)];
+const deck=$('#deck'),S=$$('.s',deck),N=S.length,cnt=$('#cnt'),ticks=$('#ticks'),body=document.body;
+const pad=n=>String(n).padStart(2,'0');
+const editing=()=>body.classList.contains('editing');
+ticks.innerHTML=S.map((s,i)=>`<button aria-label="Go to ${pad(i+1)}"></button>`).join('');
+const tb=[...ticks.children];
+let cur=-1;const timers=[],raf=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const go=i=>{i=Math.max(0,Math.min(N-1,i));S[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
+const idx=()=>Math.round(deck.scrollLeft/deck.clientWidth);
+const E=$$('[data-e]'),orig={};E.forEach(el=>orig[el.dataset.e]=el.innerHTML);
+const applyTexts=t=>E.forEach(el=>{const k=el.dataset.e;if(t&&typeof t[k]==='string'){el.textContent=t[k]}else{el.innerHTML=orig[k]}if(el.dataset.fin!==undefined)el.dataset.fin=el.textContent});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const play=v=>{try{v.currentTime=0}catch(e){}v.playbackRate=+v.dataset.rate||1;const p=v.play();p&&p.catch(()=>{})};
+
+const ENTER={},LEAVE={};
+function enter(s,prev){
+  timers.splice(0).forEach(clearTimeout);raf.splice(0).forEach(cancelAnimationFrame);
+  if(prev&&LEAVE[prev.id])LEAVE[prev.id](prev);
+  $$('video').forEach(v=>{if(!s.contains(v)&&!v.closest('.ktbcover')&&!v.paused)v.pause()});
+  $$('.cnt').forEach(el=>{if(el.dataset.fin!==undefined&&!s.contains(el))el.textContent=el.dataset.fin});
+  if(!reduce)$$('video[data-auto]',s).forEach(play);
+  if(editing())return;
+  s.classList.remove('go','done');
+  if(ENTER[s.id])ENTER[s.id](s);
+}
+function activate(i){
+  if(i===cur)return;const prev=S[cur];cur=i;
+  S.forEach((s,k)=>s.classList.toggle('on',k===i));
+  const ch=(S[i].dataset.chrome||'').split(' ');['light','notag'].forEach(c=>body.classList.toggle(c,ch.includes(c)));
+  tb.forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  cnt.textContent=`${pad(i+1)} / ${N}`;
+  try{history.replaceState(null,'','#s'+(i+1))}catch(e){}
+  enter(S[i],prev);
+}
+deck.addEventListener('scroll',()=>activate(idx()),{passive:true});
+tb.forEach((b,k)=>b.onclick=()=>go(k));
+$('#prev').onclick=()=>go(idx()-1);$('#next').onclick=()=>go(idx()+1);
+addEventListener('keydown',e=>{
+  if(e.target.isContentEditable){if(e.key==='Escape')e.target.blur();return}
+  if(e.key===' '&&e.target.closest('button,[tabindex]:not(#deck)'))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(idx()+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(idx()-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);
+});
+let lock=0;
+deck.addEventListener('wheel',e=>{if(editing()||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;e.preventDefault();if(lock)return;lock=1;go(idx()+(e.deltaY>0?1:-1));setTimeout(()=>lock=0,750)},{passive:false});
+addEventListener('resize',()=>{deck.scrollLeft=cur*deck.clientWidth});
+
+/* INTERAÇÕES DO PROJETO */
+function countUp(el,dur,delay=0,ease=t=>1-Math.pow(1-t,3),onEnd){
+  const fin=el.dataset.fin!==undefined?el.dataset.fin:el.textContent;el.dataset.fin=fin;
+  const to=parseFloat(fin.replace(/[^0-9.]/g,''));if(isNaN(to)||reduce){el.textContent=fin;onEnd&&onEnd();return}
+  const dec=(fin.split('.')[1]||'').replace(/\D/g,'').length;
+  el.textContent=(0).toFixed(dec);
+  later(()=>{const t1=performance.now();const step=now=>{const p=Math.min(1,(now-t1)/dur);el.textContent=(to*ease(p)).toFixed(dec);if(p<1)raf.push(requestAnimationFrame(step));else{el.textContent=fin;onEnd&&onEnd()}};raf.push(requestAnimationFrame(step))},delay);
+}
+const reveal=s=>s.classList.add('go');
+['antes','acesso','bastidor','off-precedente','pit-tensao','fim'].forEach(id=>{const s=$('#'+id);s.addEventListener('click',()=>{if(editing())return;reveal(s)})});
+
+ENTER['acesso']=s=>countUp($('.cnt',s),1600,500);
+ENTER['off-geracao']=s=>$$('.cnt',s).forEach((el,k)=>countUp(el,1700,600+k*180));
+
+/* 06: one click, the unseen talents come into colour and start to move */
+const pv=$('#provocacao'),mv=$$('.mosaic video',pv);
+ENTER['provocacao']=()=>mv.forEach(v=>{v.pause();try{v.currentTime=0}catch(e){}});
+pv.addEventListener('click',()=>{if(editing()||pv.classList.contains('go'))return;reveal(pv);if(!reduce)mv.forEach((v,k)=>later(()=>{const p=v.play();p&&p.catch(()=>{})},k*250))});
+
+/* 07: the footage follows the property in focus */
+const tr=$('#tres');
+$$('.row',tr).forEach(row=>{const k=row.dataset.k;row.addEventListener('mouseenter',()=>{if(editing())return;$$('.bg',tr).forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('cur',on);if(on&&!reduce){const p=b.play();p&&p.catch(()=>{})}else b.pause()});$$('.row',tr).forEach(r=>r.classList.toggle('cur',r===row))})});
+ENTER['tres']=s=>{$$('.bg',s).forEach(b=>{const on=b.dataset.k==='0';b.classList.toggle('cur',on);if(on&&!reduce)play(b);else b.pause()});$$('.row',s).forEach(r=>r.classList.toggle('cur',r.dataset.k==='0'))};
+
+/* 08: drag between sim and real */
+const sp=$('#split');let drag=false;
+const setX=e=>{const r=sp.getBoundingClientRect();sp.style.setProperty('--x',Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100))+'%')};
+sp.addEventListener('pointerdown',e=>{if(editing())return;drag=true;sp.setPointerCapture(e.pointerId);setX(e)});
+sp.addEventListener('pointermove',e=>{if(drag)setX(e)});
+sp.addEventListener('pointerup',()=>drag=false);sp.addEventListener('pointercancel',()=>drag=false);
+ENTER['off-abre']=()=>{sp.style.setProperty('--x','55%')};
+
+/* 11: timing tower */
+const rows=$$('#off-formato .row');
+rows.forEach((r,k)=>r.addEventListener('click',()=>{if(editing())return;rows.forEach((x,j)=>{x.classList.toggle('lit',j<=k);x.classList.toggle('now',j===k)})}));
+ENTER['off-formato']=()=>rows.forEach((x,j)=>{x.classList.toggle('lit',j===0);x.classList.toggle('now',j===0)});
+
+/* 12: each season plays under the pointer */
+$$('#off-temporadas .pan').forEach(p=>{const v=$('video',p);p.addEventListener('mouseenter',()=>{if(editing()||reduce)return;const q=v.play();q&&q.catch(()=>{})});p.addEventListener('mouseleave',()=>v.pause())});
+
+/* 13: attitude indicator */
+const s01=$('#off-s01'),ball=$('#ball');
+s01.addEventListener('pointermove',e=>{if(editing())return;const r=s01.getBoundingClientRect();const nx=(e.clientX-r.left)/r.width-.5,ny=(e.clientY-r.top)/r.height-.5;ball.style.transform=`rotate(${nx*-50}deg) translateY(${ny*60}px)`});
+ENTER['off-s01']=()=>{ball.style.transform=''};
+
+/* 15: wind compass */
+const s03=$('#off-s03'),needle=$('#needle'),comp=$('.compass',s03);
+s03.addEventListener('pointermove',e=>{if(editing())return;const r=comp.getBoundingClientRect();const a=Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI+90;needle.style.transform=`rotate(${a}deg)`});
+ENTER['off-s03']=()=>{needle.style.transform=''};
+
+/* 17: pit stop. Change the four tyres yourself, then the record runs. A click on the record runs it alone */
+const pd=$('#pit-dado'),rec=$('.watch .cnt',pd),yt=$('#yourtime'),tyres=$$('.tyre',pd);
+let pStart=0,pRaf=0,pDone=0;
+ENTER['pit-dado']=()=>{delete pd.dataset.run;if(rec.dataset.fin===undefined)rec.dataset.fin=rec.textContent;rec.textContent='0.00';yt.textContent='0.00';tyres.forEach(t=>t.classList.remove('on'));pStart=0;pDone=0;cancelAnimationFrame(pRaf)};
+LEAVE['pit-dado']=()=>cancelAnimationFrame(pRaf);
+const runRecord=(lightTyres)=>{pd.dataset.run=1;const ms=(parseFloat(rec.dataset.fin)||1.82)*1000;if(lightTyres)tyres.forEach((t,k)=>later(()=>t.classList.add('on'),ms*(k+1)/4.4));countUp(rec,ms,0,x=>x,()=>{pd.classList.add('done');reveal(pd);delete pd.dataset.run})};
+tyres.forEach(t=>t.addEventListener('click',e=>{
+  e.stopPropagation();if(editing()||t.classList.contains('on')||pd.classList.contains('done')||pd.dataset.run)return;
+  if(!pStart){pStart=performance.now();const tick=now=>{yt.textContent=((now-pStart)/1000).toFixed(2);pRaf=requestAnimationFrame(tick)};pRaf=requestAnimationFrame(tick)}
+  t.classList.add('on');pDone++;
+  if(pDone===4){cancelAnimationFrame(pRaf);yt.textContent=((performance.now()-pStart)/1000).toFixed(2);later(()=>runRecord(false),500)}
+}));
+$('.watch',pd).addEventListener('click',()=>{if(editing()||pd.dataset.run||pd.classList.contains('done')||pStart)return;runRecord(true)});
+
+/* 19: press and hold to fly faster */
+const fa=$('#fp-abre'),fv=$('.bg',fa);
+const fast=on=>{if(editing())return;fa.classList.toggle('fast',on);fv.playbackRate=on?2.6:1};
+fa.addEventListener('pointerdown',()=>fast(true));['pointerup','pointerleave','pointercancel'].forEach(ev=>fa.addEventListener(ev,()=>fast(false)));
+LEAVE['fp-abre']=()=>fast(false);
+
+/* 20: speed */
+const fpp=$('#fp-precedente'),fpn=$('.cnt',fpp);
+ENTER['fp-precedente']=()=>{if(fpn.dataset.fin===undefined)fpn.dataset.fin=fpn.textContent;fpn.textContent='0';delete fpp.dataset.run};
+fpp.addEventListener('click',()=>{if(editing()||fpp.dataset.run)return;fpp.dataset.run=1;countUp(fpn,1500,0,undefined,()=>reveal(fpp))});
+
+/* 21: Skill / Shot. Same drone, two purposes: each title switches the footage */
+const dn=$('#fp-dinamica');
+const setMode=k=>{$$('.mode,.desc span',dn).forEach(x=>x.classList.toggle('cur',x.dataset.k===k));$$('.bg',dn).forEach(v=>{const on=v.dataset.k===k;v.classList.toggle('cur',on);if(on&&!reduce)play(v);else v.pause()})};
+$$('.mode',dn).forEach(m=>m.addEventListener('click',()=>{if(editing())return;setMode(m.dataset.k)}));
+ENTER['fp-dinamica']=()=>setMode('0');
+
+/* 23: the wall lights up, screen by screen */
+const wall=$$('#papel .wall img');
+ENTER['papel']=()=>{wall.forEach(i=>i.classList.remove('lit'));const order=wall.map((_,k)=>k).sort(()=>Math.random()-.5);order.forEach((k,j)=>later(()=>wall[k].classList.add('lit'),300+j*160))};
+
+/* 24: a spotlight searches the grid; a click turns the lights on */
+const fim=$('#fim');
+fim.addEventListener('pointermove',e=>{const r=fim.getBoundingClientRect();fim.style.setProperty('--mx',(e.clientX-r.left)+'px');fim.style.setProperty('--my',(e.clientY-r.top)+'px')});
+
+const h=+(location.hash.match(/^#s(\d+)$/)||[])[1];
+if(h>1)requestAnimationFrame(()=>{deck.scrollLeft=(h-1)*deck.clientWidth;activate(h-1)});else activate(0);
+deck.focus({preventScroll:true});
+}
+</script>
+</body>
+</html>
